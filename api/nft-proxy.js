@@ -20,6 +20,9 @@
  */
 // Шлюзи IPFS, які опитуються одночасно (сервер не має обмежень браузера,
 // тому працюють і ті, що в браузері блокуються).
+// Найбільша відповідь, яку віддаємо самі (ліміт Vercel ~4.5 МБ, беремо із запасом)
+const DIRECT_MAX_BYTES = 4 * 1024 * 1024;
+
 const IPFS_GATEWAYS = [
   'https://gateway.pinata.cloud/ipfs/',
   'https://ipfs.io/ipfs/',
@@ -68,6 +71,14 @@ async function raceGateways(path) {
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+  // Помилку НІКОЛИ не запам'ятовуємо — інакше одна невдала спроба
+  // «зламала б» картинку для всіх надовго. Успішна відповідь нижче
+  // перезаписує цей заголовок.
+  res.setHeader('Cache-Control', 'no-store');
+  // Захист: файл з чужої NFT (наприклад, SVG з прихованим кодом), відкритий
+  // напряму за адресою нашого сайту, не зможе нічого виконати.
+  res.setHeader('Content-Security-Policy', "default-src 'none'; img-src data:; style-src 'unsafe-inline'; sandbox");
+  res.setHeader('X-Content-Type-Options', 'nosniff');
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -115,17 +126,37 @@ module.exports = async function handler(req, res) {
       return;
     }
 
+    // Vercel не може віддати з функції відповідь, більшу за ~4.5 МБ.
+    // Такий файл не тягнемо через себе, а відправляємо браузер прямо на
+    // шлюз, який щойно відповів (цю переадресацію теж запам'ятовуємо).
+    const declared = Number(upstream.headers.get('content-length') || 0);
+    if (declared > DIRECT_MAX_BYTES) {
+      try { upstream.body && upstream.body.cancel && upstream.body.cancel(); } catch (e) {}
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      res.setHeader('Location', upstream.url || target);
+      res.status(302).end();
+      return;
+    }
+
     // Обмеження розміру. Раніше стояв 1 МБ з розрахунку на текстові
     // метадані, але через цей же ендпоінт ходять і картинки NFT, а вони
     // бувають і по кілька мегабайт — такі просто відкидались з помилкою.
-    const MAX_BYTES = 8 * 1024 * 1024; // 8MB
     const buf = await upstream.arrayBuffer();
-    if (buf.byteLength > MAX_BYTES) {
-      res.status(502).json({ error: 'Upstream response too large' });
+    if (buf.byteLength > DIRECT_MAX_BYTES) {
+      // розмір не був вказаний заздалегідь — так само переадресовуємо
+      res.setHeader('Cache-Control', 'public, max-age=86400, s-maxage=86400');
+      res.setHeader('Location', upstream.url || target);
+      res.status(302).end();
       return;
     }
 
     const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
+    // Тільки картинки, відео й описи NFT. Веб-сторінки (html) не віддаємо,
+    // щоб нашою адресою не можна було показати чужу фальшиву сторінку.
+    if (/text\/html|application\/xhtml/i.test(contentType)) {
+      res.status(415).json({ error: 'Unsupported content type' });
+      return;
+    }
     res.setHeader('Content-Type', contentType);
     // Адреса в IPFS рахується з самого вмісту, тому за нею ніколи не може
     // опинитись інший файл — таке можна кешувати хоч на рік. Решта може
