@@ -18,6 +18,53 @@
  * щоб цей ендпоінт не можна було перетворити на відкритий проксі для
  * чогось іншого (SSRF-захист).
  */
+// Шлюзи IPFS, які опитуються одночасно (сервер не має обмежень браузера,
+// тому працюють і ті, що в браузері блокуються).
+const IPFS_GATEWAYS = [
+  'https://gateway.pinata.cloud/ipfs/',
+  'https://ipfs.io/ipfs/',
+  'https://dweb.link/ipfs/',
+  'https://w3s.link/ipfs/',
+  'https://4everland.io/ipfs/',
+  'https://nftstorage.link/ipfs/',
+];
+
+// "Qm…/шлях" або "baf…/шлях" з будь-якої IPFS-адреси, інакше null
+function ipfsPathOf(url) {
+  if (url.startsWith('ipfs://')) return url.slice(7).replace(/^ipfs\//, '');
+  const m = url.match(/\/ipfs\/((Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z0-9]{20,})(\/[^?#]*)?)/);
+  return m ? m[1] : null;
+}
+
+async function fetchWithTimeout(url, ms) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    return await fetch(url, { signal: controller.signal, redirect: 'follow' });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Перший успішний відповідач перемагає; решта запитів скасовуються.
+async function raceGateways(path) {
+  const controllers = IPFS_GATEWAYS.map(() => new AbortController());
+  const timer = setTimeout(() => controllers.forEach(c => c.abort()), 9000);
+  try {
+    return await Promise.any(IPFS_GATEWAYS.map((g, i) =>
+      fetch(g + path, { signal: controllers[i].signal, redirect: 'follow' }).then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        controllers.forEach((c, j) => { if (j !== i) c.abort(); });
+        return r;
+      })
+    ));
+  } catch (e) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 module.exports = async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
@@ -55,13 +102,16 @@ module.exports = async function handler(req, res) {
   }
 
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
-    const upstream = await fetch(target, { signal: controller.signal, redirect: 'follow' });
-    clearTimeout(timeout);
+    // Для IPFS питаємо ОДНОЧАСНО кілька шлюзів і беремо того, хто відповів
+    // першим. Публічний шлюз Pinata став повільним (4-6 с) і на часті
+    // запити віддає помилку — один повільний шлюз більше не тримає маркет.
+    const ipfsPath = ipfsPathOf(target);
+    const upstream = ipfsPath
+      ? await raceGateways(ipfsPath)
+      : await fetchWithTimeout(target, 8000);
 
-    if (!upstream.ok) {
-      res.status(502).json({ error: 'Upstream returned ' + upstream.status });
+    if (!upstream || !upstream.ok) {
+      res.status(502).json({ error: 'Upstream returned ' + (upstream ? upstream.status : 'nothing') });
       return;
     }
 
@@ -81,9 +131,15 @@ module.exports = async function handler(req, res) {
     // опинитись інший файл — таке можна кешувати хоч на рік. Решта може
     // змінитись, їй лишаємо короткий кеш.
     const isIpfs = /\/ipfs\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|baf[a-z0-9]{20,})/.test(target) || target.startsWith('ipfs://');
-    res.setHeader('Cache-Control', isIpfs
-      ? 'public, max-age=31536000, immutable'
-      : 'public, max-age=300');
+    // s-maxage + CDN-Cache-Control — щоб файл запам'ятовував САМ сервер
+    // Vercel (для всіх відвідувачів), а не лише браузер однієї людини.
+    // Без них Vercel щоразу ходив у шлюз заново.
+    const cc = isIpfs
+      ? 'public, max-age=31536000, s-maxage=31536000, immutable'
+      : 'public, max-age=300, s-maxage=300';
+    res.setHeader('Cache-Control', cc);
+    res.setHeader('CDN-Cache-Control', isIpfs ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
+    res.setHeader('Vercel-CDN-Cache-Control', isIpfs ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
     res.status(200).send(Buffer.from(buf));
   } catch (e) {
     res.status(502).json({ error: 'Fetch failed: ' + (e.message || 'unknown error') });

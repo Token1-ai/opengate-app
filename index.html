@@ -14089,6 +14089,23 @@ async function ogClaimFreeNFT(){
 // ── NFT IMAGE CACHE ──
 const _nftImgCache={};
 const _nftMetaCache={};
+// Описи NFT з IPFS ніколи не змінюються — пам'ятаємо їх і між візитами,
+// щоб при повторному відкритті маркет показувався миттєво.
+var OG_META_LS='og_nft_meta_v1';
+try{
+  const _saved=JSON.parse(localStorage.getItem(OG_META_LS)||'{}');
+  for(const k in _saved){ _nftMetaCache[k]={data:_saved[k],t:Date.now(),ls:1}; }
+}catch(e){}
+function ogSaveMeta(uri,data){
+  try{
+    if(!/\/ipfs\/|^ipfs:\/\//.test(uri)) return; // тільки незмінні IPFS-описи
+    const saved=JSON.parse(localStorage.getItem(OG_META_LS)||'{}');
+    saved[uri]=data;
+    const keys=Object.keys(saved);
+    if(keys.length>300){ for(const k of keys.slice(0,keys.length-300)) delete saved[k]; }
+    localStorage.setItem(OG_META_LS,JSON.stringify(saved));
+  }catch(e){}
+}
 
 function getCachedNFTImg(key){
   const c=_nftImgCache[key];
@@ -14120,13 +14137,12 @@ function getIPFSGateways(hash){
   const own=ogOwnCopy(hash);
   return [
     ...(own?[own]:[]),
-    'https://gateway.pinata.cloud/ipfs/'+hash,
-    // Наш сервер как ещё один путь к той же картинке. Он нужен для тех,
-    // у кого провайдер или расширение режут публичные шлюзы, и он отдаёт
-    // уже скачанное со своего кеша, а адрес в IPFS неизменна по своей
-    // природе, поэтому кеш стоит на год. Участвует в общей гонке: кто
-    // ответил первым, тот и показался.
+    // Наш сервер ПЕРШИМ: він сам опитує кілька шлюзів одночасно і
+    // запам'ятовує файл назавжди для всіх відвідувачів (адреса в IPFS
+    // ніколи не змінюється). Публічний шлюз Pinata став повільним
+    // (4-6 с) і на часті запити видає помилку — тепер він лише запасний.
     '/api/nft-proxy?url='+encodeURIComponent('https://gateway.pinata.cloud/ipfs/'+hash),
+    'https://gateway.pinata.cloud/ipfs/'+hash,
     'https://ipfs.io/ipfs/'+hash,
     'https://dweb.link/ipfs/'+hash,
     'https://w3s.link/ipfs/'+hash,
@@ -14223,6 +14239,7 @@ async function fetchNFTMeta(uri){
       if(!res.ok){ lastErr=new Error('HTTP '+res.status); continue; }
       const data=await res.json();
       _nftMetaCache[uri]={data,t:Date.now()};
+      if(hash) ogSaveMeta(uri,data);
       return data;
     }catch(e){ lastErr=e; }
   }
