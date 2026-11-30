@@ -20,6 +20,42 @@
  */
 // Шлюзи IPFS, які опитуються одночасно (сервер не має обмежень браузера,
 // тому працюють і ті, що в браузері блокуються).
+// ── Постійна пам'ять для файлів IPFS ──────────────────────────────────────
+// Пам'ять сервера Vercel стирається при кожному оновленні сайту. Щоб після
+// оновлення ніхто не чекав по 5-7 секунд, кожен файл IPFS один раз
+// зберігається в сховище Supabase (кошик nft-cache, писати може лише
+// сервер) і далі береться звідти — швидко і назавжди, бо файл в IPFS
+// ніколи не змінюється. Якщо сховище недоступне — просто працюємо як раніше.
+const SB_URL = process.env.SUPABASE_URL;
+const SB_KEY = process.env.SUPABASE_SERVICE_KEY;
+const crypto = require('crypto');
+const cacheKey = path => crypto.createHash('sha256').update(path).digest('hex');
+
+async function storedCopy(path) {
+  if (!SB_URL) return null;
+  try {
+    const r = await fetchWithTimeout(SB_URL + '/storage/v1/object/public/nft-cache/' + cacheKey(path), 4000);
+    return r.ok ? r : null;
+  } catch (e) { return null; }
+}
+
+async function saveCopy(path, buf, contentType) {
+  if (!SB_URL || !SB_KEY) return;
+  try {
+    await fetchWithTimeout(SB_URL + '/storage/v1/object/nft-cache/' + cacheKey(path), 8000, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + SB_KEY,
+        apikey: SB_KEY,
+        'Content-Type': contentType,
+        'Cache-Control': 'max-age=31536000',
+        'x-upsert': 'true',
+      },
+      body: Buffer.from(buf),
+    });
+  } catch (e) { /* не страшно — наступного разу спробуємо ще */ }
+}
+
 // Найбільша відповідь, яку віддаємо самі (ліміт Vercel ~4.5 МБ, беремо із запасом)
 const DIRECT_MAX_BYTES = 4 * 1024 * 1024;
 
@@ -39,11 +75,11 @@ function ipfsPathOf(url) {
   return m ? m[1] : null;
 }
 
-async function fetchWithTimeout(url, ms) {
+async function fetchWithTimeout(url, ms, opts) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
-    return await fetch(url, { signal: controller.signal, redirect: 'follow' });
+    return await fetch(url, Object.assign({ signal: controller.signal, redirect: 'follow' }, opts || {}));
   } finally {
     clearTimeout(timer);
   }
@@ -117,9 +153,10 @@ module.exports = async function handler(req, res) {
     // першим. Публічний шлюз Pinata став повільним (4-6 с) і на часті
     // запити віддає помилку — один повільний шлюз більше не тримає маркет.
     const ipfsPath = ipfsPathOf(target);
-    const upstream = ipfsPath
-      ? await raceGateways(ipfsPath)
-      : await fetchWithTimeout(target, 8000);
+    // спершу — збережена копія (миттєво), потім гонка шлюзів
+    const stored = ipfsPath ? await storedCopy(ipfsPath) : null;
+    const upstream = stored
+      || (ipfsPath ? await raceGateways(ipfsPath) : await fetchWithTimeout(target, 8000));
 
     if (!upstream || !upstream.ok) {
       res.status(502).json({ error: 'Upstream returned ' + (upstream ? upstream.status : 'nothing') });
@@ -171,6 +208,9 @@ module.exports = async function handler(req, res) {
     res.setHeader('Cache-Control', cc);
     res.setHeader('CDN-Cache-Control', isIpfs ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
     res.setHeader('Vercel-CDN-Cache-Control', isIpfs ? 'public, max-age=31536000, immutable' : 'public, max-age=300');
+    // Нову IPFS-копію зберігаємо в постійне сховище (до відповіді, бо
+    // після неї сервер Vercel може одразу зупинити функцію).
+    if (ipfsPath && !stored) await saveCopy(ipfsPath, buf, contentType);
     res.status(200).send(Buffer.from(buf));
   } catch (e) {
     res.status(502).json({ error: 'Fetch failed: ' + (e.message || 'unknown error') });
