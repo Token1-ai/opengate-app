@@ -14613,7 +14613,7 @@ function solSummary(S){
   return '<b style="color:var(--text);">$'+Number(S.price_usd)+'</b> per token without a pass'
     +'<br>🥈 Silver Pass: <b style="color:var(--text);">'+S.silver_free_week+' free / week</b>, then −'+S.silver_discount_pct+'%'
     +'<br>🥇 Gold Pass: <b style="color:var(--text);">'+S.gold_free_week+' free / week</b>, then −'+S.gold_discount_pct+'%'
-    +'<br><span style="font-size:11px;">Plus ≈0.003 SOL Solana network deposit for the token itself.</span>'
+    +'<br><span style="font-size:11px;">Plus ≈0.005 SOL Solana network deposit for the token itself (≈$0.35).</span>'
     +(S.cluster==='devnet'?'<br><span style="color:#f59e0b;">⚠️ Test network (devnet)</span>':'');
 }
 
@@ -14684,7 +14684,7 @@ function solRenderQuote(q){
       else if(!userAddr) html+='<br><span style="font-size:11px;">Have a Silver/Gold Pass? Connect your OpenGate wallet to get free tokens.</span>';
       else if(!_dmTokenGet()) html+='<br><span style="font-size:11px;">Pass holders: your free tokens / discount are applied when you press Create (one free signature).</span>';
     }
-    html+='<br><span style="font-size:11px;">Plus ≈0.003 SOL Solana network deposit for the token itself.</span>';
+    html+='<br><span style="font-size:11px;">Plus ≈0.005 SOL Solana network deposit for the token itself (≈$0.35).</span>';
     if(q.cluster==='devnet') html+='<br><span style="color:#f59e0b;">⚠️ Test network (devnet)</span>';
     box.innerHTML=html;
   }
