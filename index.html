@@ -14755,6 +14755,8 @@ async function solCreateToken(){
     const ata=spl.getAssociatedTokenAddressSync(mint,payer,false,T22);
 
     const tx=new web3.Transaction();
+    // Явний ліміт обчислень — Phantom так точніше передбачає результат транзакції
+    tx.add(web3.ComputeBudgetProgram.setComputeUnitLimit({units:120000}));
     tx.add(web3.SystemProgram.createAccount({fromPubkey:payer,newAccountPubkey:mint,space:mintLen,lamports:rent,programId:T22}));
     tx.add(spl.createInitializeMetadataPointerInstruction(mint,payer,mint,T22));
     tx.add(spl.createInitializeMintInstruction(mint,decimals,payer,null,T22)); // заморожувати гаманці — ніколи
@@ -14767,11 +14769,25 @@ async function solCreateToken(){
     }
     tx.feePayer=payer;
     tx.recentBlockhash=(await conn.getLatestBlockhash('confirmed')).blockhash;
-    tx.partialSign(mintKp);
 
+    // «Примірка» перед показом у Phantom: якщо транзакція не пройде
+    // (наприклад, мало SOL), кажемо людині одразу, а не після підпису.
+    solStatus('Checking transaction…');
+    const sim=await conn.simulateTransaction(new web3.VersionedTransaction(tx.compileMessage()),{sigVerify:false,replaceRecentBlockhash:true});
+    if(sim.value.err){
+      const logs=(sim.value.logs||[]).join(' ');
+      if(/insufficient|0x1\b|lamports/i.test(logs)||JSON.stringify(sim.value.err).includes('InsufficientFunds')) throw new Error('Not enough SOL in your Phantom wallet');
+      throw new Error('Transaction check failed: '+JSON.stringify(sim.value.err).slice(0,80));
+    }
+
+    // Порядок підписів, як вимагає Phantom: СПОЧАТКУ людина в Phantom,
+    // потім сайт додає підпис нового токена, потім відправляємо самі.
+    // (Якщо сайт підписує першим, Phantom блокує запит як підозрілий.)
     solStatus('Confirm in Phantom…');
-    const res=await solProvider().signAndSendTransaction(tx);
-    const signature=res.signature||res;
+    const signed=await solProvider().signTransaction(tx);
+    signed.partialSign(mintKp);
+    solStatus('Sending…');
+    const signature=await conn.sendRawTransaction(signed.serialize(),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5});
 
     solStatus('Waiting for Solana to confirm…');
     let reg=null,lastErr=null;
