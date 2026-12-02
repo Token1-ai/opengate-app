@@ -3964,6 +3964,9 @@ async function smartConnectWallet(){
                 <label>🥈 Silver discount after, %<input id="solSetSDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
                 <label>🥇 Gold free / week<input id="solSetGFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
                 <label>🥇 Gold discount after, %<input id="solSetGDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label style="grid-column:1/-1;margin-top:6px;">LaunchLab trading fee — your Jupiter referral account (from referral.jup.ag). Empty = no fee.
+                  <input id="solSetJupRef" placeholder="Jupiter referral account address" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-size:12px;"/></label>
+                <label>Trading fee, % (max 2.55)<input id="solSetJupFee" type="number" min="0" max="2.55" step="0.05" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
               </div>
               <button onclick="solSaveSettings()" style="margin-top:12px;width:100%;padding:10px;border-radius:10px;background:var(--gold);color:#08090C;border:none;font-weight:700;cursor:pointer;">Save settings</button>
             </div>
@@ -4236,6 +4239,8 @@ window.addEventListener('load',function(){
     var _gp=new URLSearchParams(location.search).get('group');
     if(!_gp && location.hash.indexOf('group=')>=0){ _gp=location.hash.split('group=')[1].split('&')[0]; }
     if(_gp){ setTimeout(function(){ showTab('groups'); }, 600); }
+    // Deep-link з LaunchLab: opengate.bond/#sol-create — одразу створення токена на Солані
+    if(location.hash==='#sol-create'){ setTimeout(function(){ try{ openApp(); showTab('launchpad'); launchSwitchChain('sol'); }catch(e){} }, 600); }
   }catch(e){}
 });
 
@@ -14632,6 +14637,8 @@ async function solOpen(){
       document.getElementById('solSetSDisc').value=S.silver_discount_pct;
       document.getElementById('solSetGFree').value=S.gold_free_week;
       document.getElementById('solSetGDisc').value=S.gold_discount_pct;
+      document.getElementById('solSetJupRef').value=S.jup_referral||'';
+      document.getElementById('solSetJupFee').value=(Number(S.jup_fee_bps)||0)/100;
     }
   }catch(e){ document.getElementById('solPriceText').textContent='Could not load prices: '+e.message; }
   solLoadTokens();
@@ -14869,7 +14876,9 @@ async function solSaveSettings(){
       silver_free_week:document.getElementById('solSetSFree').value,
       silver_discount_pct:document.getElementById('solSetSDisc').value,
       gold_free_week:document.getElementById('solSetGFree').value,
-      gold_discount_pct:document.getElementById('solSetGDisc').value
+      gold_discount_pct:document.getElementById('solSetGDisc').value,
+      jup_referral:document.getElementById('solSetJupRef').value.trim(),
+      jup_fee_bps:Math.round(Number(document.getElementById('solSetJupFee').value||0)*100)
     },true);
     _sol.settings=r.settings;
     showToast('Settings saved ✓');
