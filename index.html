@@ -3429,6 +3429,7 @@ async function smartConnectWallet(){
           <button id="launchChainPolygon" onclick="launchSwitchChain('polygon')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🟣 Polygon</button>
           <button id="launchChainBase" onclick="launchSwitchChain('base')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🔵 Base</button>
           <button id="launchChainArb" onclick="launchSwitchChain('arb')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🔷 Arbitrum</button>
+          <button id="launchChainSol" onclick="launchSwitchChain('sol')" style="display:none;flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">◎ Solana</button>
         </div>
 
         <!-- ══════════ zkLitVM PANEL ══════════ -->
@@ -3887,6 +3888,94 @@ async function smartConnectWallet(){
           <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin:16px auto 0;max-width:560px;">
             <div style="font-size:13px;font-weight:700;margin-bottom:12px;">My Arbitrum Tokens</div>
             <div id="myArbitrumTokensList"><div style="font-size:13px;color:var(--muted);">Connect wallet to see your tokens</div></div>
+          </div>
+        </div>
+
+        <!-- ══════════ SOLANA PANEL ══════════ -->
+        <div id="launchSolSection" style="display:none;">
+          <div style="padding:20px 20px 0;max-width:560px;margin:0 auto;">
+            <div style="background:linear-gradient(135deg,rgba(153,69,255,0.16),rgba(20,241,149,0.08));border:1px solid rgba(153,69,255,0.35);border-radius:var(--r);padding:20px;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#9945FF,#14F195);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:800;">◎</div>
+                <div>
+                  <div style="font-size:18px;font-weight:800;">Create a Solana Token</div>
+                  <div style="font-size:12px;color:var(--muted);">Real SPL token (Token-2022) · ready for Raydium &amp; Jupiter</div>
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6;">Your token is created directly in your Phantom wallet — you own it fully. Name, symbol and logo live inside the token itself.</div>
+            </div>
+
+            <!-- Phantom -->
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px;color:var(--muted);">Solana wallet</div>
+                <div id="solWalletLabel" style="font-size:14px;font-weight:700;">Not connected</div>
+              </div>
+              <button id="solConnectBtn" onclick="solConnect()" style="padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;border:none;font-weight:700;cursor:pointer;">👻 Connect Phantom</button>
+            </div>
+
+            <!-- Price -->
+            <div id="solPriceBox" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px;font-size:13px;line-height:1.7;">
+              <div style="font-weight:700;margin-bottom:6px;">💰 Price</div>
+              <div id="solPriceText" style="color:var(--muted);">Loading…</div>
+            </div>
+
+            <!-- Form -->
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;">
+              <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;">
+                <label for="solImg" id="solImgPreview" style="width:72px;height:72px;flex:0 0 72px;border-radius:50%;background:var(--bg3);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-size:26px;">🖼️</label>
+                <input type="file" id="solImg" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;" onchange="solPreviewImg(this)"/>
+                <div style="font-size:12px;color:var(--muted);line-height:1.5;">Token logo (square image, PNG/JPG/GIF/WEBP). Tap the circle to choose.</div>
+              </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;">
+                <div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Token Name *</div>
+                  <input id="solName" maxlength="32" placeholder="e.g. Moon Cat" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;"/></div>
+                <div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Symbol *</div>
+                  <input id="solSymbol" maxlength="10" placeholder="MCAT" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;text-transform:uppercase;"/></div>
+              </div>
+              <div style="display:grid;grid-template-columns:2fr 1fr;gap:12px;margin-bottom:12px;">
+                <div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Total Supply *</div>
+                  <input id="solSupply" type="number" min="1" value="1000000000" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;"/></div>
+                <div><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Decimals</div>
+                  <input id="solDecimals" type="number" min="0" max="9" value="9" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;"/></div>
+              </div>
+              <div style="margin-bottom:12px;"><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Description</div>
+                <textarea id="solDesc" maxlength="300" rows="2" placeholder="What is your token about?" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;resize:vertical;"></textarea></div>
+              <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;margin-bottom:16px;cursor:pointer;">
+                <input type="checkbox" id="solLockSupply" checked style="margin-top:3px;"/>
+                <span><b>Lock supply</b> — nobody can ever mint more. Buyers on Raydium/Phantom trust locked tokens (no “risky token” warning). Freezing wallets is always disabled.</span>
+              </label>
+              <button id="solCreateBtn" onclick="solCreateToken()" style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;font-size:15px;font-weight:800;border:none;cursor:pointer;">◎ Create Token</button>
+              <div id="solStatus" style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;"></div>
+            </div>
+
+            <!-- Result -->
+            <div id="solResult" style="display:none;background:linear-gradient(135deg,rgba(20,241,149,0.10),rgba(153,69,255,0.06));border:1px solid rgba(20,241,149,0.35);border-radius:var(--r);padding:18px;margin-bottom:16px;"></div>
+
+            <!-- Owner settings -->
+            <div id="solOwnerBox" style="display:none;background:var(--bg2);border:1px solid var(--border-g);border-radius:var(--r);padding:18px;margin-bottom:16px;">
+              <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:12px;">👑 Owner settings — Solana tokens</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
+                <label style="grid-column:1/-1;">Fee wallet (Solana) — payments go here instantly
+                  <input id="solSetWallet" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-size:12px;"/></label>
+                <label>Price without pass, $<input id="solSetPrice" type="number" min="0" step="0.01" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>Network<select id="solSetCluster" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"><option value="mainnet">Mainnet</option><option value="devnet">Devnet (test)</option></select></label>
+                <label>🥈 Silver free / week<input id="solSetSFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>🥈 Silver discount after, %<input id="solSetSDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>🥇 Gold free / week<input id="solSetGFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>🥇 Gold discount after, %<input id="solSetGDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+              </div>
+              <button onclick="solSaveSettings()" style="margin-top:12px;width:100%;padding:10px;border-radius:10px;background:var(--gold);color:#08090C;border:none;font-weight:700;cursor:pointer;">Save settings</button>
+            </div>
+
+            <!-- Tokens list -->
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:24px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <div style="font-size:14px;font-weight:700;">◎ Tokens created on Solana</div>
+                <div id="solTokCount" style="font-size:12px;color:var(--muted);"></div>
+              </div>
+              <div id="solTokensList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:10px;"><div style="font-size:13px;color:var(--muted);">Loading…</div></div>
+            </div>
           </div>
         </div>
       </div>
@@ -11051,7 +11140,7 @@ function showTab(tab){
     }
   }
   if(tab==='presale') loadPresaleInfo();
-  if(tab==='launchpad') loadLaunchpad();
+  if(tab==='launchpad'){ loadLaunchpad(); if(typeof solShowButtonIfAllowed==='function') solShowButtonIfAllowed(); }
   if(tab==='notifs'){ loadNotifications(); markAllRead(); }
   if(tab==='explore') loadExploreDefault();
   if(tab==='market') loadMarketplace();
@@ -14461,9 +14550,321 @@ function gamesSwitchChain(chain){
   });
 }
 
+// ══════════════════════════════════════════════════════════════════════════
+// SOLANA — Create Token
+// Токен створюється стандартною програмою Солани (Token-2022) прямо в
+// гаманці Phantom людини; свого контракту в нас там немає. Плата власнику —
+// звичайний переказ SOL у тій самій транзакції, а сервер (функція
+// sol-token) після створення сам перевіряє в блокчейні, що оплата дійшла,
+// і лише тоді показує токен у списку та рахує безкоштовні за пропуском.
+// Ціни, безкоштовні ліміти, знижки й гаманець для оплати власник міняє тут
+// же на сторінці (блок «Owner settings») — код правити не треба.
+// ══════════════════════════════════════════════════════════════════════════
+var SOL_TOKENS_PUBLIC = false; // true — кнопку «◎ Solana» бачать усі; false — лише власник
+var SOL_FN_URL = SUPABASE_URL + '/functions/v1/sol-token';
+var SOL_BROWSER_RPCS = {
+  mainnet: ['https://solana-rpc.publicnode.com', 'https://api.mainnet-beta.solana.com'],
+  devnet: ['https://api.devnet.solana.com']
+};
+var _sol = { libs: null, pubkey: null, settings: null, quote: null, busy: false };
+
+function solShowButtonIfAllowed(){
+  var b=document.getElementById('launchChainSol');
+  if(b) b.style.display=(SOL_TOKENS_PUBLIC||isOwnerWallet())?'block':'none';
+}
+
+async function solLibs(){
+  if(_sol.libs) return _sol.libs;
+  // Підвантажуються лише коли людина відкрила вкладку Солани — решту сайту не гальмує
+  const [web3,spl,meta]=await Promise.all([
+    import('https://esm.sh/@solana/web3.js@1.98.0?bundle'),
+    import('https://esm.sh/@solana/spl-token@0.4.9?bundle'),
+    import('https://esm.sh/@solana/spl-token-metadata@0.1.6?bundle')
+  ]);
+  _sol.libs={web3,spl,meta};
+  return _sol.libs;
+}
+
+function solProvider(){
+  if(window.phantom&&window.phantom.solana&&window.phantom.solana.isPhantom) return window.phantom.solana;
+  if(window.solana&&window.solana.isPhantom) return window.solana;
+  return null;
+}
+
+async function solFn(action,payload,withSession){
+  const body=Object.assign({action},payload||{});
+  if(withSession){
+    let tok=_dmTokenGet();
+    if(!tok) tok=await dmLogin();
+    body.token=tok;
+  }else if(userAddr){
+    const tok=_dmTokenGet(); if(tok) body.token=tok;
+  }
+  const r=await fetch(SOL_FN_URL,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+SUPABASE_KEY,'apikey':SUPABASE_KEY},body:JSON.stringify(body)});
+  let j={}; try{ j=await r.json(); }catch(e){}
+  if(r.status!==200) throw new Error((j&&j.error)||('Request failed ('+r.status+')'));
+  return j;
+}
+
+function solShort(a){ return a?a.slice(0,4)+'…'+a.slice(-4):''; }
+function solExplorer(kind,id,cluster){ return 'https://solscan.io/'+kind+'/'+id+(cluster==='devnet'?'?cluster=devnet':''); }
+
+function solSummary(S){
+  return '<b style="color:var(--text);">$'+Number(S.price_usd)+'</b> per token without a pass'
+    +'<br>🥈 Silver Pass: <b style="color:var(--text);">'+S.silver_free_week+' free / week</b>, then −'+S.silver_discount_pct+'%'
+    +'<br>🥇 Gold Pass: <b style="color:var(--text);">'+S.gold_free_week+' free / week</b>, then −'+S.gold_discount_pct+'%'
+    +'<br><span style="font-size:11px;">Plus ≈0.003 SOL Solana network deposit for the token itself.</span>'
+    +(S.cluster==='devnet'?'<br><span style="color:#f59e0b;">⚠️ Test network (devnet)</span>':'');
+}
+
+async function solOpen(){
+  try{
+    const r=await solFn('settings');
+    _sol.settings=r.settings;
+    document.getElementById('solPriceText').innerHTML=solSummary(r.settings);
+    if(isOwnerWallet()){
+      const S=r.settings;
+      document.getElementById('solOwnerBox').style.display='block';
+      document.getElementById('solSetWallet').value=S.fee_wallet;
+      document.getElementById('solSetPrice').value=S.price_usd;
+      document.getElementById('solSetCluster').value=S.cluster;
+      document.getElementById('solSetSFree').value=S.silver_free_week;
+      document.getElementById('solSetSDisc').value=S.silver_discount_pct;
+      document.getElementById('solSetGFree').value=S.gold_free_week;
+      document.getElementById('solSetGDisc').value=S.gold_discount_pct;
+    }
+  }catch(e){ document.getElementById('solPriceText').textContent='Could not load prices: '+e.message; }
+  solLoadTokens();
+  solLibs().catch(function(){});
+  const p=solProvider();
+  if(p&&!_sol.pubkey){ try{ const resp=await p.connect({onlyIfTrusted:true}); solSetWallet(resp.publicKey.toString()); }catch(e){} }
+}
+
+function solSetWallet(pk){
+  _sol.pubkey=pk;
+  document.getElementById('solWalletLabel').textContent=solShort(pk);
+  document.getElementById('solConnectBtn').textContent='✓ Connected';
+  solRefreshQuote();
+}
+
+async function solConnect(){
+  const p=solProvider();
+  if(!p){
+    showToast('Install Phantom wallet first','err');
+    window.open('https://phantom.com/download','_blank','noopener');
+    return;
+  }
+  try{ const resp=await p.connect(); solSetWallet(resp.publicKey.toString()); }
+  catch(e){ showToast('Phantom: connection cancelled','err'); }
+}
+
+async function solGetQuote(signIn){
+  // signIn=true: якщо людина в OpenGate з гаманцем — просимо один підпис (на 30 днів),
+  // щоб урахувати її пропуск. Для простого показу ціни підпис не просимо.
+  const q=await solFn('quote',{solWallet:_sol.pubkey},!!(signIn&&userAddr));
+  _sol.quote=q;
+  return q;
+}
+
+async function solRefreshQuote(){
+  if(!_sol.pubkey) return;
+  try{ solRenderQuote(await solGetQuote(false)); }
+  catch(e){ document.getElementById('solPriceText').textContent='Could not get price: '+e.message; }
+}
+
+function solRenderQuote(q){
+  const box=document.getElementById('solPriceText');
+  {
+    let html='';
+    if(q.tier==='owner') html='👑 <b style="color:var(--gold);">Owner — free</b>';
+    else if(q.isFree) html='🎁 <b style="color:#14F195;">FREE</b> with your '+(q.tier==='gold'?'🥇 Gold':'🥈 Silver')+' Pass — '+(q.freeLimit-q.freeUsed)+' of '+q.freeLimit+' free left this week';
+    else{
+      html='Price for you: <b style="color:var(--text);font-size:15px;">$'+q.usd.toFixed(2)+'</b> ≈ <b style="color:var(--text);">'+(q.lamports/1e9).toFixed(4)+' SOL</b>';
+      if(q.discount>0) html+='<br>'+(q.tier==='gold'?'🥇 Gold':'🥈 Silver')+' Pass discount −'+q.discount+'% (weekly free tokens used)';
+      else if(!userAddr) html+='<br><span style="font-size:11px;">Have a Silver/Gold Pass? Connect your OpenGate wallet to get free tokens.</span>';
+      else if(!_dmTokenGet()) html+='<br><span style="font-size:11px;">Pass holders: your free tokens / discount are applied when you press Create (one free signature).</span>';
+    }
+    html+='<br><span style="font-size:11px;">Plus ≈0.003 SOL Solana network deposit for the token itself.</span>';
+    if(q.cluster==='devnet') html+='<br><span style="color:#f59e0b;">⚠️ Test network (devnet)</span>';
+    box.innerHTML=html;
+  }
+}
+
+function solPreviewImg(input){
+  const f=input.files&&input.files[0]; if(!f) return;
+  const url=URL.createObjectURL(f);
+  document.getElementById('solImgPreview').innerHTML='<img src="'+url+'" style="width:100%;height:100%;object-fit:cover;">';
+}
+
+function solStatus(t){ document.getElementById('solStatus').textContent=t||''; }
+
+async function solConn(cluster){
+  const {web3}=await solLibs();
+  let lastErr;
+  for(const u of SOL_BROWSER_RPCS[cluster]){
+    try{ const c=new web3.Connection(u,'confirmed'); await c.getLatestBlockhash(); return c; }catch(e){ lastErr=e; }
+  }
+  throw new Error('Solana network is busy, try again ('+(lastErr&&lastErr.message||'')+')');
+}
+
+async function solCreateToken(){
+  if(_sol.busy) return;
+  if(!_sol.pubkey){ await solConnect(); if(!_sol.pubkey) return; }
+  const name=document.getElementById('solName').value.trim();
+  const symbol=document.getElementById('solSymbol').value.trim().toUpperCase();
+  const supplyStr=String(document.getElementById('solSupply').value||'').trim();
+  const decimals=parseInt(document.getElementById('solDecimals').value,10);
+  const desc=document.getElementById('solDesc').value.trim();
+  const lock=document.getElementById('solLockSupply').checked;
+  const file=document.getElementById('solImg').files[0];
+  if(!name||name.length>32){ showToast('Enter a token name (max 32 chars)','err'); return; }
+  if(!/^[A-Z0-9]{1,10}$/.test(symbol)){ showToast('Symbol: 1–10 letters/digits','err'); return; }
+  if(!/^[0-9]{1,20}$/.test(supplyStr)||BigInt(supplyStr)<=0n){ showToast('Enter a whole-number supply','err'); return; }
+  if(!(decimals>=0&&decimals<=9)){ showToast('Decimals: 0–9','err'); return; }
+  const amount=BigInt(supplyStr)*(10n**BigInt(decimals));
+  if(amount>18446744073709551615n){ showToast('Supply too large for these decimals','err'); return; }
+
+  const btn=document.getElementById('solCreateBtn');
+  _sol.busy=true; btn.disabled=true; btn.style.opacity='0.6';
+  try{
+    solStatus('Preparing…');
+    const {web3,spl,meta}=await solLibs();
+    let image='';
+    if(file){
+      solStatus('Uploading logo…');
+      const small=await compressImageIfNeeded(file,900*1024);
+      image=await uploadPostImage(small);
+    }
+    solStatus('Checking price…');
+    const q=await solGetQuote(true);
+    solRenderQuote(q);
+    const conn=await solConn(q.cluster);
+    const payer=new web3.PublicKey(_sol.pubkey);
+    const mintKp=web3.Keypair.generate();
+    const mint=mintKp.publicKey;
+
+    // опис токена (назва, символ, картинка) — маленький файл, на який вказує токен
+    solStatus('Saving token info…');
+    const uri=(await solFn('meta',{name,symbol,description:desc,image})).uri;
+
+    const T22=spl.TOKEN_2022_PROGRAM_ID;
+    const md={mint,name,symbol,uri,additionalMetadata:[],updateAuthority:payer};
+    const mintLen=spl.getMintLen([spl.ExtensionType.MetadataPointer]);
+    const mdLen=spl.TYPE_SIZE+spl.LENGTH_SIZE+meta.pack(md).length;
+    const rent=await conn.getMinimumBalanceForRentExemption(mintLen+mdLen);
+    const ata=spl.getAssociatedTokenAddressSync(mint,payer,false,T22);
+
+    const tx=new web3.Transaction();
+    tx.add(web3.SystemProgram.createAccount({fromPubkey:payer,newAccountPubkey:mint,space:mintLen,lamports:rent,programId:T22}));
+    tx.add(spl.createInitializeMetadataPointerInstruction(mint,payer,mint,T22));
+    tx.add(spl.createInitializeMintInstruction(mint,decimals,payer,null,T22)); // заморожувати гаманці — ніколи
+    tx.add(meta.createInitializeInstruction({programId:T22,metadata:mint,updateAuthority:payer,mint,mintAuthority:payer,name,symbol,uri}));
+    tx.add(spl.createAssociatedTokenAccountInstruction(payer,ata,payer,mint,T22));
+    tx.add(spl.createMintToInstruction(mint,ata,payer,amount,[],T22));
+    if(lock) tx.add(spl.createSetAuthorityInstruction(mint,payer,spl.AuthorityType.MintTokens,null,[],T22));
+    if(!q.isFree&&q.lamports>0){
+      tx.add(web3.SystemProgram.transfer({fromPubkey:payer,toPubkey:new web3.PublicKey(q.feeWallet),lamports:q.lamports}));
+    }
+    tx.feePayer=payer;
+    tx.recentBlockhash=(await conn.getLatestBlockhash('confirmed')).blockhash;
+    tx.partialSign(mintKp);
+
+    solStatus('Confirm in Phantom…');
+    const res=await solProvider().signAndSendTransaction(tx);
+    const signature=res.signature||res;
+
+    solStatus('Waiting for Solana to confirm…');
+    let reg=null,lastErr=null;
+    for(let i=0;i<6&&!reg;i++){
+      try{ reg=await solFn('register',{quoteId:q.quoteId,signature,mint:mint.toBase58()}); }
+      catch(e){ lastErr=e; if(!/not found yet/i.test(e.message)) break; await new Promise(r=>setTimeout(r,3000)); }
+    }
+    const mintStr=mint.toBase58();
+    solShowResult(mintStr,name,symbol,image,q.cluster,reg?null:(lastErr&&lastErr.message));
+    solStatus('');
+    if(reg) showToast('Token created! ✓');
+    solLoadTokens(); solRefreshQuote();
+  }catch(e){
+    const msg=String(e&&e.message||e);
+    solStatus('');
+    showToast(/reject|cancel|denied/i.test(msg)?'Cancelled in Phantom':('Error: '+msg).slice(0,90),'err');
+  }finally{
+    _sol.busy=false; btn.disabled=false; btn.style.opacity='1';
+  }
+}
+
+function solShowResult(mint,name,symbol,image,cluster,warn){
+  const box=document.getElementById('solResult');
+  box.style.display='block';
+  box.innerHTML=
+    '<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">'
+    +(image?'<img src="'+esc(image)+'" style="width:48px;height:48px;border-radius:50%;object-fit:cover;">':'<div style="width:48px;height:48px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;">◎</div>')
+    +'<div><div style="font-size:16px;font-weight:800;">'+esc(name)+' <span style="color:var(--muted);font-weight:600;">$'+esc(symbol)+'</span></div>'
+    +'<div style="font-size:12px;color:#14F195;">✓ Created on Solana — it is in your Phantom wallet</div></div></div>'
+    +'<div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Token address (paste it on Raydium to create a pool):</div>'
+    +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;"><code style="flex:1;font-size:12px;word-break:break-all;background:var(--bg3);padding:8px;border-radius:8px;">'+mint+'</code>'
+    +'<button onclick="navigator.clipboard.writeText(\''+mint+'\');showToast(\'Copied ✓\')" style="padding:8px 12px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);color:var(--text);cursor:pointer;">Copy</button></div>'
+    +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+    +'<a href="'+solExplorer('token',mint,cluster)+'" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);color:var(--text);text-decoration:none;font-size:13px;font-weight:700;">🔍 Solscan</a>'
+    +(cluster==='mainnet'?'<a href="https://raydium.io/liquidity/create-pool/" target="_blank" rel="noopener" style="flex:1;text-align:center;padding:10px;border-radius:10px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;text-decoration:none;font-size:13px;font-weight:700;">💧 Create pool on Raydium</a>':'')
+    +'</div>'
+    +(warn?'<div style="margin-top:10px;font-size:12px;color:#f59e0b;">The token was created, but it could not be added to the list on this site: '+esc(warn)+'</div>':'');
+}
+
+async function solLoadTokens(){
+  const list=document.getElementById('solTokensList');
+  try{
+    const cluster=(_sol.settings&&_sol.settings.cluster)||'mainnet';
+    const {data,error}=await sb.from('sol_tokens').select('mint,name,symbol,image_url,creator_sol,creator_evm,created_at').eq('cluster',cluster).order('created_at',{ascending:false}).limit(60);
+    if(error) throw error;
+    const banned=await getBannedWallets();
+    const rows=(data||[]).filter(t=>!(t.creator_evm&&banned.has(String(t.creator_evm).toLowerCase())));
+    document.getElementById('solTokCount').textContent=rows.length?rows.length+' tokens':'';
+    if(!rows.length){ list.innerHTML='<div style="font-size:13px;color:var(--muted);grid-column:1/-1;">No tokens yet — be the first! 🚀</div>'; return; }
+    const owner=isOwnerWallet();
+    list.innerHTML=rows.map(function(t){
+      const mine=_sol.pubkey&&t.creator_sol===_sol.pubkey;
+      const img=t.image_url?'<img src="'+esc(t.image_url)+'" loading="lazy" style="width:56px;height:56px;border-radius:50%;object-fit:cover;" onerror="this.outerHTML=\'<div style=&quot;width:56px;height:56px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;&quot;>◎</div>\'">':'<div style="width:56px;height:56px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:22px;">◎</div>';
+      return '<div style="background:var(--bg3);border:1px solid '+(mine?'rgba(20,241,149,0.5)':'var(--border)')+';border-radius:12px;padding:12px;text-align:center;position:relative;">'
+        +(mine?'<div style="position:absolute;top:6px;right:8px;font-size:10px;color:#14F195;font-weight:700;">YOURS</div>':'')
+        +'<div style="display:flex;justify-content:center;margin-bottom:8px;">'+img+'</div>'
+        +'<div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+esc(t.name)+'</div>'
+        +'<div style="font-size:11px;color:var(--muted);margin-bottom:8px;">$'+esc(t.symbol)+'</div>'
+        +'<div style="display:flex;gap:6px;justify-content:center;">'
+        +'<a href="'+solExplorer('token',t.mint,cluster)+'" target="_blank" rel="noopener" style="font-size:11px;padding:5px 8px;border-radius:7px;background:var(--bg2);border:1px solid var(--border);color:var(--text);text-decoration:none;">Solscan</a>'
+        +'<button onclick="navigator.clipboard.writeText(\''+t.mint+'\');showToast(\'Address copied ✓\')" style="font-size:11px;padding:5px 8px;border-radius:7px;background:var(--bg2);border:1px solid var(--border);color:var(--text);cursor:pointer;">Copy</button>'
+        +(owner?'<button onclick="solHideToken(\''+t.mint+'\')" title="Remove from this site" style="font-size:11px;padding:5px 8px;border-radius:7px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#ef4444;cursor:pointer;">🚫</button>':'')
+        +'</div></div>';
+    }).join('');
+  }catch(e){ list.innerHTML='<div style="font-size:13px;color:var(--muted);">Could not load tokens</div>'; }
+}
+
+async function solHideToken(mint){
+  try{ await solFn('hideToken',{mint},true); showToast('Removed from the site ✓'); solLoadTokens(); }
+  catch(e){ showToast((e.message||'Failed').slice(0,60),'err'); }
+}
+
+async function solSaveSettings(){
+  try{
+    const r=await solFn('setSettings',{
+      fee_wallet:document.getElementById('solSetWallet').value.trim(),
+      price_usd:document.getElementById('solSetPrice').value,
+      cluster:document.getElementById('solSetCluster').value,
+      silver_free_week:document.getElementById('solSetSFree').value,
+      silver_discount_pct:document.getElementById('solSetSDisc').value,
+      gold_free_week:document.getElementById('solSetGFree').value,
+      gold_discount_pct:document.getElementById('solSetGDisc').value
+    },true);
+    _sol.settings=r.settings;
+    showToast('Settings saved ✓');
+    document.getElementById('solPriceText').innerHTML=solSummary(r.settings);
+    solRefreshQuote(); solLoadTokens();
+  }catch(e){ showToast((e.message||'Failed').slice(0,70),'err'); }
+}
+
 function launchSwitchChain(chain){
-  const buttons={litvm:'launchChainLitvm',bnb:'launchChainBnb',polygon:'launchChainPolygon',base:'launchChainBase',arb:'launchChainArb'};
-  const sections={litvm:'launchLitvmSection',bnb:'launchBnbSection',polygon:'launchPolygonSection',base:'launchBaseSection',arb:'launchArbSection'};
+  const buttons={litvm:'launchChainLitvm',bnb:'launchChainBnb',polygon:'launchChainPolygon',base:'launchChainBase',arb:'launchChainArb',sol:'launchChainSol'};
+  const sections={litvm:'launchLitvmSection',bnb:'launchBnbSection',polygon:'launchPolygonSection',base:'launchBaseSection',arb:'launchArbSection',sol:'launchSolSection'};
   Object.keys(buttons).forEach(function(key){
     const active=key===chain;
     const btn=document.getElementById(buttons[key]);
@@ -14475,6 +14876,7 @@ function launchSwitchChain(chain){
   if(chain==='polygon'){ tokUpdatePricePolygon(); tokLoadMyTokensPolygon(); }
   if(chain==='base'){ tokUpdatePriceBase(); tokLoadMyTokensBase(); }
   if(chain==='arb'){ tokUpdatePriceArb(); tokLoadMyTokensArb(); }
+  if(chain==='sol'){ solOpen(); }
   // Авто-refresh цены для сетей с живым курсом оракула (все, кроме zkLitVM с фикс. ценой).
   tokStartPriceAutoRefresh(chain);
 }
