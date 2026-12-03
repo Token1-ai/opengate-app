@@ -2662,6 +2662,7 @@ async function smartConnectWallet(){
           <button id="mktChainPolygon" onclick="mktSwitchChain('polygon')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🟣 Polygon</button>
           <button id="mktChainBase" onclick="mktSwitchChain('base')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🔵 Base</button>
           <button id="mktChainArb" onclick="mktSwitchChain('arb')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🔷 Arbitrum</button>
+          <button id="mktChainSol" onclick="mktSwitchChain('sol')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">◎ Solana</button>
         </div>
 
         <!-- Stats (zkLitVM) -->
@@ -2780,6 +2781,28 @@ async function smartConnectWallet(){
           </div>
         </div>
 
+        <!-- Stats (Solana) -->
+        <div id="mktStatsSol" style="display:none;gap:0;border-bottom:1px solid var(--border);margin-top:8px;">
+          <div style="flex:1;padding:12px 20px;border-right:1px solid var(--border);text-align:center;">
+            <div style="font-family:'Space Mono',monospace;font-size:16px;font-weight:700;" id="mktListingsSol">—</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">Solana NFTs</div>
+          </div>
+          <div style="flex:1;padding:12px 20px;text-align:center;">
+            <div style="font-family:'Space Mono',monospace;font-size:16px;font-weight:700;color:var(--green);">0%</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">OpenGate Fee</div>
+          </div>
+        </div>
+        <div id="mkthelp-sol-wrap" style="display:none;padding:12px 16px 0;">
+          <button id="mkthelp-sol-btn" onclick="toggleHelpBox('mkthelp-sol')" class="help-toggle-btn">❔ How does this work?</button>
+          <div id="mkthelp-sol" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px 18px;font-size:13px;line-height:1.7;color:var(--text);margin-top:10px;">
+            <div style="color:var(--muted);">
+              <b style="color:var(--text);">What is here:</b> Solana NFTs made in OpenGate NFT Studio and NFTs people added from their own Phantom wallets.<br><br>
+              <b style="color:var(--text);">To add yours:</b> hit "+ Add NFT", connect Phantom and paste your NFT's address (Phantom → your NFT → ⋯ → copy address). Phantom asks you to sign a short message — it is free and moves nothing. Or create a brand-new NFT in NFT Studio → ◎ Solana.<br><br>
+              <b style="color:var(--text);">To buy or sell:</b> Solana NFTs trade on Magic Eden, the biggest Solana NFT market. Every card has a "Magic Eden" button — buy there with Phantom, or list yours for sale in a couple of clicks. OpenGate takes <b style="color:var(--text);">0%</b>.
+            </div>
+          </div>
+        </div>
+
         <div id="freeMintSection" style="display:none;margin:14px;background:linear-gradient(145deg,rgba(124,58,237,0.14),rgba(245,200,66,0.07));border:1.5px solid rgba(245,200,66,0.4);border-radius:18px;overflow:hidden;">
           <div style="display:flex;flex-wrap:wrap;gap:18px;padding:18px;align-items:center;">
             <img id="freeMintImg" src="/merlin.jpg" alt="Merlin NFT" style="width:200px;max-width:45vw;border-radius:14px;border:2px solid var(--border-g);box-shadow:0 8px 24px rgba(0,0,0,.5);flex-shrink:0;"/>
@@ -2831,6 +2854,27 @@ async function smartConnectWallet(){
           <div style="padding:4px 20px 0;font-size:12px;font-family:'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Listings for sale — Arbitrum (ETH / USDT / USDC)</div>
           <div id="marketListingsArb" style="padding:12px;">
             <div class="app-loader">Loading listings...</div>
+          </div>
+        </div>
+        <div id="mktSolSection" style="display:none;">
+          <div id="mktSolAddBox" style="display:none;margin:12px 16px 4px;background:var(--bg2);border:1px solid rgba(153,69,255,0.45);border-radius:var(--r);padding:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+              <div style="font-size:15px;font-weight:800;">◎ Add a Solana NFT</div>
+              <button onclick="document.getElementById('mktSolAddBox').style.display='none'" style="background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;">✕</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap;">
+              <button id="mktSolConnectBtn" onclick="mktSolConnect()" style="padding:9px 14px;border-radius:10px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;border:none;font-size:13px;font-weight:700;cursor:pointer;">👻 Connect Phantom</button>
+              <span id="mktSolWalletLabel" style="font-size:12px;color:var(--muted);font-family:'Space Mono',monospace;"></span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Your NFT address (it must be in your Phantom wallet)</div>
+            <input id="mktSolAsset" placeholder="e.g. HQd5zHkaz2K1Jra8obQzXztQ4oyJKbZfZ97mS3zQczd4" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:13px;outline:none;font-family:'Space Mono',monospace;margin-bottom:10px;"/>
+            <button id="mktSolAddBtn" onclick="mktSolImport()" style="width:100%;padding:12px;border-radius:12px;background:var(--gold);color:#08090C;border:none;font-size:14px;font-weight:800;cursor:pointer;">📥 Add to marketplace — free</button>
+            <div id="mktSolStatus" style="font-size:12px;color:var(--muted);margin-top:8px;text-align:center;"></div>
+            <div style="text-align:center;margin-top:10px;font-size:12px;color:var(--muted);">No NFT yet? <a href="#sol-nft" onclick="event.preventDefault();showTab('nftstudio');nftStudioSwitchChain('sol');" style="color:#14F195;font-weight:700;">🎨 Create one in NFT Studio →</a></div>
+          </div>
+          <div style="padding:4px 20px 0;font-size:12px;font-family:'Space Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);">Solana NFTs — trade on Magic Eden</div>
+          <div id="marketListingsSol" style="padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,44vw),1fr));gap:10px;">
+            <div class="app-loader" style="grid-column:1/-1;">Loading NFTs...</div>
           </div>
         </div>
       </div>
@@ -4296,6 +4340,7 @@ window.addEventListener('load',function(){
     if(_gp){ setTimeout(function(){ showTab('groups'); }, 600); }
     // Deep-link з LaunchLab: opengate.bond/#sol-create — одразу створення токена на Солані
     if(location.hash==='#sol-create'){ setTimeout(function(){ try{ openApp(); showTab('launchpad'); launchSwitchChain('sol'); }catch(e){} }, 600); }
+    if(location.hash==='#sol-market'){ setTimeout(function(){ try{ openApp(); showTab('market'); mktSwitchChain('sol'); }catch(e){} }, 600); }
     if(location.hash==='#sol-nft'){ setTimeout(function(){ try{ openApp(); showTab('nftstudio'); nftStudioSwitchChain('sol'); }catch(e){} }, 600); }
   }catch(e){}
 });
@@ -14524,11 +14569,13 @@ async function loadMarketplace(){
   }catch(e){document.getElementById('marketListings').innerHTML='<div class="app-empty">Failed to load</div>';}
 }
 function openListModal(){
+  if(mktActiveChain==='sol'){ mktSolOpenAdd(); return; }
   if(!userAddr){showToast('Connect wallet first','err');return;}
   if(mktActiveChain==='bnb'){ document.getElementById('listNFTModalBnb').classList.add('open'); return; }
   if(mktActiveChain==='polygon'){ document.getElementById('listNFTModalPolygon').classList.add('open'); return; }
   if(mktActiveChain==='base'){ document.getElementById('listNFTModalBase').classList.add('open'); return; }
   if(mktActiveChain==='arb'){ document.getElementById('listNFTModalArb').classList.add('open'); return; }
+  if(mktActiveChain==='sol'){ mktSolOpenAdd(); return; }
   document.getElementById('listNFTModal').classList.add('open');
 }
 async function loadNFTPreview(){}
@@ -14581,10 +14628,10 @@ async function cancelNFTListing(id){
 let mktActiveChain='litvm';
 function mktSwitchChain(chain){
   mktActiveChain=chain;
-  const buttons={litvm:'mktChainLitvm',bnb:'mktChainBnb',polygon:'mktChainPolygon',base:'mktChainBase',arb:'mktChainArb'};
-  const stats={litvm:'mktStatsLitvm',bnb:'mktStatsBnb',polygon:'mktStatsPolygon',base:'mktStatsBase',arb:'mktStatsArb'};
-  const sections={litvm:'mktLitvmSection',bnb:'mktBnbSection',polygon:'mktPolygonSection',base:'mktBaseSection',arb:'mktArbSection'};
-  const helpWraps={litvm:'mkthelp-litvm-wrap',bnb:'mkthelp-bnb-wrap',polygon:'mkthelp-polygon-wrap',base:'mkthelp-base-wrap',arb:'mkthelp-arb-wrap'};
+  const buttons={litvm:'mktChainLitvm',bnb:'mktChainBnb',polygon:'mktChainPolygon',base:'mktChainBase',arb:'mktChainArb',sol:'mktChainSol'};
+  const stats={litvm:'mktStatsLitvm',bnb:'mktStatsBnb',polygon:'mktStatsPolygon',base:'mktStatsBase',arb:'mktStatsArb',sol:'mktStatsSol'};
+  const sections={litvm:'mktLitvmSection',bnb:'mktBnbSection',polygon:'mktPolygonSection',base:'mktBaseSection',arb:'mktArbSection',sol:'mktSolSection'};
+  const helpWraps={litvm:'mkthelp-litvm-wrap',bnb:'mkthelp-bnb-wrap',polygon:'mkthelp-polygon-wrap',base:'mkthelp-base-wrap',arb:'mkthelp-arb-wrap',sol:'mkthelp-sol-wrap'};
   Object.keys(buttons).forEach(function(key){
     const active=key===chain;
     const btn=document.getElementById(buttons[key]);
@@ -14598,6 +14645,7 @@ function mktSwitchChain(chain){
   if(chain==='polygon') loadMarketplacePolygon();
   if(chain==='base') loadMarketplaceBase();
   if(chain==='arb') loadMarketplaceArb();
+  if(chain==='sol') mktLoadSol();
 }
 
 function gamesSwitchChain(chain){
@@ -15154,8 +15202,97 @@ async function solLoadNfts(){
 }
 
 async function solHideNft(asset){
-  try{ await solFn('hideNft',{mint:asset},true); showToast('Removed from the site ✓'); solLoadNfts(); }
+  try{ await solFn('hideNft',{mint:asset},true); showToast('Removed from the site ✓'); solLoadNfts(); if(mktActiveChain==='sol') mktLoadSol(); }
   catch(e){ showToast((e.message||'Failed').slice(0,60),'err'); }
+}
+
+// ══════════ SOLANA — NFT Marketplace ══════════
+// Тут видно всі Солана-NFT із сайту: створені в NFT Studio і ті, що люди
+// додали зі свого Phantom. Купівля-продаж — на Magic Eden (там уже є
+// покупці й готовий безпечний обмін), OpenGate комісії не бере.
+// Додати свій NFT: людина підписує в Phantom коротке повідомлення
+// (безкоштовно, нічого не переказує), а сервер (sol-token → importNft)
+// перевіряє, що NFT справді в її гаманці.
+var _mktSolCluster=null;
+async function mktSolCluster(){
+  if(_sol.settings&&_sol.settings.cluster) return _sol.settings.cluster;
+  if(_mktSolCluster) return _mktSolCluster;
+  try{ const r=await solFn('settings'); _sol.settings=r.settings; return r.settings.cluster; }catch(e){ return 'mainnet'; }
+}
+function mktSolSetWallet(pk){
+  _sol.pubkey=pk;
+  const l=document.getElementById('mktSolWalletLabel'); if(l) l.textContent=solShort(pk);
+  const b=document.getElementById('mktSolConnectBtn'); if(b) b.textContent='✓ Connected';
+}
+async function mktSolOpenAdd(){
+  const box=document.getElementById('mktSolAddBox');
+  box.style.display='block';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  if(_sol.pubkey){ mktSolSetWallet(_sol.pubkey); return; }
+  const p=solProvider();
+  if(p){ try{ const resp=await p.connect({onlyIfTrusted:true}); mktSolSetWallet(resp.publicKey.toString()); }catch(e){} }
+}
+async function mktSolConnect(){
+  const p=solProvider();
+  if(!p){ showToast('Install Phantom wallet first','err'); window.open('https://phantom.com/download','_blank','noopener'); return; }
+  try{ const resp=await p.connect(); mktSolSetWallet(resp.publicKey.toString()); }
+  catch(e){ showToast('Phantom: connection cancelled','err'); }
+}
+async function mktSolImport(){
+  const st=document.getElementById('mktSolStatus');
+  const asset=document.getElementById('mktSolAsset').value.trim();
+  if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(asset)){ showToast('Paste a valid Solana NFT address','err'); return; }
+  const p=solProvider();
+  if(!p){ showToast('Install Phantom wallet first','err'); return; }
+  if(!_sol.pubkey){ await mktSolConnect(); if(!_sol.pubkey) return; }
+  const btn=document.getElementById('mktSolAddBtn');
+  btn.disabled=true; btn.style.opacity='0.6';
+  try{
+    const ts=Date.now();
+    // однаковий текст складає і сервер — міняти тільки разом із функцією sol-token
+    const msg='OpenGate: add my NFT to the marketplace\nNFT: '+asset+'\nWallet: '+_sol.pubkey+'\nTime: '+ts;
+    st.textContent='Sign the message in Phantom (free)…';
+    const signed=await p.signMessage(new TextEncoder().encode(msg),'utf8');
+    const sigBytes=signed.signature||signed;
+    let bin=''; for(const b of sigBytes) bin+=String.fromCharCode(b);
+    st.textContent='Checking your NFT on Solana…';
+    const r=await solFn('importNft',{solWallet:_sol.pubkey,asset:asset,ts:ts,sig:btoa(bin)},false);
+    st.textContent='';
+    document.getElementById('mktSolAsset').value='';
+    showToast('“'+(r.name||'NFT')+'” added ✓');
+    mktLoadSol();
+  }catch(e){
+    const m=String(e&&e.message||e);
+    st.textContent='';
+    showToast(/reject|cancel|denied/i.test(m)?'Cancelled in Phantom':m.slice(0,90),'err');
+  }finally{ btn.disabled=false; btn.style.opacity='1'; }
+}
+async function mktLoadSol(){
+  const list=document.getElementById('marketListingsSol');
+  try{
+    const cluster=await mktSolCluster();
+    const {data,error}=await sb.from('sol_nfts').select('asset,name,image_url,creator_sol,creator_evm,source,created_at').eq('cluster',cluster).order('created_at',{ascending:false}).limit(120);
+    if(error) throw error;
+    const banned=await getBannedWallets();
+    const rows=(data||[]).filter(t=>!(t.creator_evm&&banned.has(String(t.creator_evm).toLowerCase())));
+    document.getElementById('mktListingsSol').textContent=rows.length;
+    if(!rows.length){ list.innerHTML='<div style="font-size:13px;color:var(--muted);grid-column:1/-1;padding:10px;">No Solana NFTs yet — hit “+ Add NFT” to add yours 🎨</div>'; return; }
+    const owner=isOwnerWallet();
+    list.innerHTML=rows.map(function(t){
+      const mine=_sol.pubkey&&t.creator_sol===_sol.pubkey;
+      const img=t.image_url?'<img src="'+esc(t.image_url)+'" loading="lazy" style="width:100%;aspect-ratio:1/1;border-radius:10px;object-fit:cover;background:var(--bg2);" onerror="this.style.visibility=\'hidden\'">':'<div style="width:100%;aspect-ratio:1/1;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:28px;">🖼️</div>';
+      const me=cluster==='mainnet'?'<a href="https://magiceden.io/item-details/'+t.asset+'" target="_blank" rel="noopener" style="flex:1;text-align:center;font-size:12px;font-weight:700;padding:7px 6px;border-radius:8px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;text-decoration:none;">'+(mine?'🏷️ Sell':'🛒 Buy')+' · Magic Eden</a>':'';
+      return '<div style="background:var(--bg3);border:1px solid '+(mine?'rgba(20,241,149,0.5)':'var(--border)')+';border-radius:12px;padding:8px;position:relative;">'
+        +(mine?'<div style="position:absolute;top:12px;right:12px;font-size:10px;color:#14F195;font-weight:700;background:rgba(0,0,0,0.6);padding:2px 6px;border-radius:6px;">YOURS</div>':'')
+        +img
+        +'<div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:8px 2px 2px;">'+esc(t.name)+'</div>'
+        +'<div style="font-size:10px;color:var(--muted);margin:0 2px 8px;">'+(t.source==='imported'?'Added by ':'Made by ')+solShort(t.creator_sol)+'</div>'
+        +'<div style="display:flex;gap:6px;">'+me
+        +'<a href="'+solExplorer('token',t.asset,cluster)+'" target="_blank" rel="noopener" title="View on Solscan" style="font-size:12px;padding:7px 8px;border-radius:8px;background:var(--bg2);border:1px solid var(--border);color:var(--text);text-decoration:none;">🔍</a>'
+        +(owner?'<button onclick="solHideNft(\''+t.asset+'\')" title="Remove from this site" style="font-size:12px;padding:7px 8px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.4);color:#ef4444;cursor:pointer;">🚫</button>':'')
+        +'</div></div>';
+    }).join('');
+  }catch(e){ list.innerHTML='<div style="font-size:13px;color:var(--muted);grid-column:1/-1;">Could not load Solana NFTs</div>'; }
 }
 
 function launchSwitchChain(chain){
