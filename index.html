@@ -3472,6 +3472,7 @@ async function smartConnectWallet(){
             <div id="solNOwnerBox" style="display:none;background:var(--bg2);border:1px solid var(--border-g);border-radius:var(--r);padding:18px;margin-bottom:16px;">
               <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:4px;">👑 Owner settings — Solana NFTs</div>
               <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">Payments go to the fee wallet set in Create Token → Solana.</div>
+              <div id="solCollBox" style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px;font-size:12px;color:var(--muted);">Loading collection…</div>
               <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
                                 <label>NFT price without pass, $<input id="solSetNPrice" type="number" min="0" step="0.01" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
                 <div></div>
@@ -15009,7 +15010,63 @@ async function solSaveSettings(){
 // NFT — один унікальний предмет у гаманці людини. Стандарт Metaplex Core
 // бачать Phantom, Magic Eden і Tensor. Плата — переказ SOL власнику в тій
 // самій транзакції; сервер потім перевіряє її в блокчейні.
+function solRenderCollBox(S){
+  const box=document.getElementById('solCollBox'); if(!box) return;
+  if(S.nft_collection){
+    box.innerHTML='<b style="color:var(--text);">🗂️ OpenGate collection is on.</b> Every new Solana NFT goes into it.<br>'
+      +'<code style="font-size:11px;word-break:break-all;">'+S.nft_collection+'</code><br>'
+      +'<a href="'+solExplorer('account',S.nft_collection,S.cluster)+'" target="_blank" rel="noopener" style="color:#14F195;">Solscan</a> · '
+      +'<a href="https://creators.magiceden.io/" target="_blank" rel="noopener" style="color:#14F195;">Register it on Magic Eden →</a>';
+  }else{
+    box.innerHTML='<b style="color:var(--text);">🗂️ No collection yet.</b> Create the OpenGate collection once — all new NFTs will go into it and Magic Eden can show them as one official collection. Costs ≈0.003 SOL from your Phantom.'
+      +'<button id="solCollBtn" onclick="solCreateCollection()" style="display:block;width:100%;margin-top:10px;padding:10px;border-radius:10px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;border:none;font-weight:700;cursor:pointer;">Create OpenGate collection</button>';
+  }
+}
+
+// Колекція «OpenGate» на Солані (Metaplex Core, CreateCollectionV1). Створює
+// власник один раз; керує нею ключ сервера, тому кожен новий NFT сайт
+// додає в колекцію сам, після перевірки оплати.
+async function solCreateCollection(){
+  if(!_sol.pubkey){ await solConnect(); if(!_sol.pubkey) return; }
+  const btn=document.getElementById('solCollBtn'); if(btn){ btn.disabled=true; btn.textContent='Working…'; }
+  try{
+    const {web3}=await solLibs();
+    const prep=await solFn('collectionPrep',{},true);
+    const S=_sol.settings||(await solFn('settings')).settings;
+    const conn=await solConn(S.cluster);
+    const payer=new web3.PublicKey(_sol.pubkey);
+    const colKp=web3.Keypair.generate();
+    const enc=new TextEncoder(), n=enc.encode('OpenGate'), u=enc.encode(prep.uri);
+    const data=new Uint8Array(1+4+n.length+4+u.length+5); const dv=new DataView(data.buffer); let o=0;
+    data[o++]=1; // CreateCollectionV1
+    dv.setUint32(o,n.length,true); o+=4; data.set(n,o); o+=n.length;
+    dv.setUint32(o,u.length,true); o+=4; data.set(u,o); o+=u.length;
+    data[o++]=1; dv.setUint32(o,0,true);
+    const tx=new web3.Transaction();
+    tx.add(new web3.TransactionInstruction({programId:new web3.PublicKey(SOL_MPL_CORE),data,keys:[
+      {pubkey:colKp.publicKey,isSigner:true,isWritable:true},
+      {pubkey:new web3.PublicKey(prep.authority),isSigner:false,isWritable:false},
+      {pubkey:payer,isSigner:true,isWritable:true},
+      {pubkey:web3.SystemProgram.programId,isSigner:false,isWritable:false}
+    ]}));
+    tx.feePayer=payer;
+    tx.recentBlockhash=(await conn.getLatestBlockhash('confirmed')).blockhash;
+    const signed=await solProvider().signTransaction(tx);
+    signed.partialSign(colKp);
+    await conn.sendRawTransaction(signed.serialize(),{preflightCommitment:'confirmed',maxRetries:5});
+    if(btn) btn.textContent='Waiting for Solana…';
+    const r=await solFn('collectionSet',{collection:colKp.publicKey.toBase58()},true);
+    _sol.settings=r.settings; solRenderCollBox(r.settings);
+    showToast('OpenGate collection created ✓');
+  }catch(e){
+    const m=String(e&&e.message||e);
+    showToast(/reject|cancel|denied/i.test(m)?'Cancelled in Phantom':('Error: '+m).slice(0,90),'err');
+    if(btn){ btn.disabled=false; btn.textContent='Create OpenGate collection'; }
+  }
+}
+
 function solFillNftOwner(S){
+  solRenderCollBox(S);
   document.getElementById('solSetNPrice').value=S.nft_price_usd;
   document.getElementById('solSetNSFree').value=S.nft_silver_free_week;
   document.getElementById('solSetNSDisc').value=S.nft_silver_discount_pct;
@@ -15056,7 +15113,7 @@ function solNftStatus(t){ document.getElementById('solNftStatus').textContent=t|
 
 // Інструкція «створити NFT» програми Metaplex Core (CreateV1), зібрана вручну:
 // так не треба вантажити ще одну велику бібліотеку.
-function solCoreCreateIx(web3,asset,payer,name,uri){
+function solCoreCreateIx(web3,asset,payer,name,uri,collection,authority){
   const enc=new TextEncoder();
   const n=enc.encode(name), u=enc.encode(uri);
   const data=new Uint8Array(2+4+n.length+4+u.length+5);
@@ -15071,8 +15128,8 @@ function solCoreCreateIx(web3,asset,payer,name,uri){
   const none={pubkey:P,isSigner:false,isWritable:false};
   return new web3.TransactionInstruction({programId:P,data,keys:[
     {pubkey:asset,isSigner:true,isWritable:true},  // новий NFT
-    none,                                         // без колекції
-    none,                                         // authority = платник
+    collection?{pubkey:collection,isSigner:false,isWritable:true}:none,   // колекція OpenGate (або без неї)
+    authority?{pubkey:authority,isSigner:true,isWritable:false}:none,     // підпис колекції ставить сервер
     {pubkey:payer,isSigner:true,isWritable:true},  // платник
     none,                                         // власник = платник
     none,                                         // керує = платник
@@ -15109,9 +15166,12 @@ async function solCreateNft(){
     solNftStatus('Saving NFT info…');
     const uri=(await solFn('meta',{kind:'nft',name,description:desc,image})).uri;
 
+    const S=_sol.settings||(await solFn('settings')).settings;
+    const inColl=!!(S.nft_collection&&S.nft_collection_authority);
     const tx=new web3.Transaction();
     tx.add(web3.ComputeBudgetProgram.setComputeUnitLimit({units:80000}));
-    tx.add(solCoreCreateIx(web3,assetKp.publicKey,payer,name,uri));
+    tx.add(solCoreCreateIx(web3,assetKp.publicKey,payer,name,uri,
+      inColl?new web3.PublicKey(S.nft_collection):null, inColl?new web3.PublicKey(S.nft_collection_authority):null));
     if(!q.isFree&&q.lamports>0){
       tx.add(web3.SystemProgram.transfer({fromPubkey:payer,toPubkey:new web3.PublicKey(q.feeWallet),lamports:q.lamports}));
     }
@@ -15131,7 +15191,15 @@ async function solCreateNft(){
     const signed=await solProvider().signTransaction(tx);
     signed.partialSign(assetKp);
     solNftStatus('Sending…');
-    const signature=await conn.sendRawTransaction(signed.serialize(),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5});
+    let signature;
+    if(inColl){
+      // сервер перевіряє транзакцію, додає підпис колекції й сам надсилає
+      const raw=signed.serialize({requireAllSignatures:false,verifySignatures:false});
+      let bin=''; for(const b of raw) bin+=String.fromCharCode(b);
+      signature=(await solFn('cosign',{quoteId:q.quoteId,tx:btoa(bin)})).signature;
+    }else{
+      signature=await conn.sendRawTransaction(signed.serialize(),{skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5});
+    }
 
     solNftStatus('Waiting for Solana to confirm…');
     let reg=null,lastErr=null;
