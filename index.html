@@ -3123,6 +3123,7 @@ async function smartConnectWallet(){
           <button id="studioChainPolygon" onclick="nftStudioSwitchChain('polygon')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🟣 Polygon</button>
           <button id="studioChainBase" onclick="nftStudioSwitchChain('base')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🔵 Base</button>
           <button id="studioChainArb" onclick="nftStudioSwitchChain('arb')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">🔷 Arbitrum</button>
+          <button id="studioChainSol" onclick="nftStudioSwitchChain('sol')" style="flex:1;padding:9px;border-radius:9px;background:var(--bg3);color:var(--text);border:1px solid var(--border);font-size:13px;font-weight:700;cursor:pointer;">◎ Solana</button>
         </div>
 
         <!-- ══════════ zkLitVM PANEL ══════════ -->
@@ -3384,6 +3385,68 @@ async function smartConnectWallet(){
             <div id="myArbNFTsList"><div style="font-size:13px;color:var(--muted);">Connect wallet to see your NFTs</div></div>
           </div>
         </div>
+
+        </div>
+        <!-- ══════════ SOLANA PANEL (Phantom, Metaplex Core) ══════════ -->
+        <div id="studioSolSection" style="display:none;">
+          <div style="padding:16px 16px 0;max-width:520px;margin:0 auto;">
+            <div style="background:linear-gradient(135deg,rgba(153,69,255,0.16),rgba(20,241,149,0.08));border:1px solid rgba(153,69,255,0.35);border-radius:var(--r);padding:18px;margin-bottom:16px;">
+              <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                <div style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#9945FF,#14F195);display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;font-weight:800;">◎</div>
+                <div>
+                  <div style="font-size:18px;font-weight:800;">Create a Solana NFT</div>
+                  <div style="font-size:12px;color:var(--muted);">Metaplex Core NFT · Phantom, Magic Eden &amp; Tensor</div>
+                </div>
+              </div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6;">Your NFT is created directly in your Phantom wallet — you own it fully. Upload an image, give it a name, done.</div>
+            </div>
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div>
+                <div style="font-size:12px;color:var(--muted);">Solana wallet</div>
+                <div id="solNWalletLabel" style="font-size:14px;font-weight:700;">Not connected</div>
+              </div>
+              <button id="solNConnectBtn" onclick="solConnect()" style="padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;border:none;font-weight:700;cursor:pointer;">👻 Connect Phantom</button>
+            </div>
+            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px;font-size:13px;line-height:1.7;">
+              <div style="font-weight:700;margin-bottom:6px;">💰 Price</div>
+              <div id="solNPriceText" style="color:var(--muted);">Loading…</div>
+            </div>
+            <!-- NFT form -->
+            <div id="solNftForm" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;">
+              <label for="solNftImg" id="solNftImgPreview" style="display:flex;width:100%;max-width:280px;aspect-ratio:1/1;margin:0 auto 14px;border-radius:14px;background:var(--bg3);border:1px dashed var(--border);align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-direction:column;gap:6px;color:var(--muted);font-size:13px;"><span style="font-size:40px;">🖼️</span>Tap to choose image *</label>
+              <input type="file" id="solNftImg" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;" onchange="solNftPreviewImg(this)"/>
+              <div style="margin-bottom:12px;"><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">NFT Name *</div>
+                <input id="solNftName" maxlength="32" placeholder="e.g. Golden Gate #1" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;"/></div>
+              <div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Description</div>
+                <textarea id="solNftDesc" maxlength="1000" rows="3" placeholder="Tell the story of your NFT" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;resize:vertical;"></textarea></div>
+              <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px;">One-of-one NFT (Metaplex Core) — shows up in Phantom and can be listed for sale on Magic Eden and Tensor.</div>
+              <button id="solNftBtn" onclick="solCreateNft()" style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;font-size:15px;font-weight:800;border:none;cursor:pointer;">🖼️ Create NFT</button>
+              <div id="solNftStatus" style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;"></div>
+            </div>
+
+            <div id="solNResult" style="display:none;background:linear-gradient(135deg,rgba(20,241,149,0.10),rgba(153,69,255,0.06));border:1px solid rgba(20,241,149,0.35);border-radius:var(--r);padding:18px;margin-bottom:16px;"></div>
+            <div id="solNOwnerBox" style="display:none;background:var(--bg2);border:1px solid var(--border-g);border-radius:var(--r);padding:18px;margin-bottom:16px;">
+              <div style="font-size:14px;font-weight:700;color:var(--gold);margin-bottom:4px;">👑 Owner settings — Solana NFTs</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:12px;">Payments go to the fee wallet set in Create Token → Solana.</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:12px;">
+                                <label>NFT price without pass, $<input id="solSetNPrice" type="number" min="0" step="0.01" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <div></div>
+                <label>🥈 Silver free NFT / week<input id="solSetNSFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>🥈 Silver NFT discount after, %<input id="solSetNSDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>🥇 Gold free NFT / week<input id="solSetNGFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+                <label>🥇 Gold NFT discount after, %<input id="solSetNGDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
+              </div>
+              <button onclick="solSaveSettings()" style="margin-top:12px;width:100%;padding:10px;border-radius:10px;background:var(--gold);color:#08090C;border:none;font-weight:700;cursor:pointer;">Save settings</button>
+            </div>
+            <!-- NFT list -->
+            <div id="solNftListBox" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:24px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <div style="font-size:14px;font-weight:700;">🖼️ NFTs created on Solana</div>
+                <div id="solNftCount" style="font-size:12px;color:var(--muted);"></div>
+              </div>
+              <div id="solNftList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:10px;"><div style="font-size:13px;color:var(--muted);">Loading…</div></div>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -3905,21 +3968,6 @@ async function smartConnectWallet(){
               <div id="solHdrText" style="font-size:12px;color:var(--muted);line-height:1.6;">Your token is created directly in your Phantom wallet — you own it fully. Name, symbol and logo live inside the token itself.</div>
             </div>
 
-            <!-- Token / NFT -->
-            <div style="display:flex;gap:8px;margin-bottom:16px;background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:5px;">
-              <button id="solKindToken" onclick="solSetKind('token')" style="flex:1;padding:10px;border-radius:9px;border:none;font-weight:800;cursor:pointer;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;">◎ Token</button>
-              <button id="solKindNft" onclick="solSetKind('nft')" style="flex:1;padding:10px;border-radius:9px;border:none;font-weight:800;cursor:pointer;background:transparent;color:var(--muted);">🖼️ NFT</button>
-            </div>
-
-            <!-- Phantom -->
-            <div style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-              <div>
-                <div style="font-size:12px;color:var(--muted);">Solana wallet</div>
-                <div id="solWalletLabel" style="font-size:14px;font-weight:700;">Not connected</div>
-              </div>
-              <button id="solConnectBtn" onclick="solConnect()" style="padding:10px 16px;border-radius:10px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;border:none;font-weight:700;cursor:pointer;">👻 Connect Phantom</button>
-            </div>
-
             <!-- Price -->
             <div id="solPriceBox" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:16px;font-size:13px;line-height:1.7;">
               <div style="font-weight:700;margin-bottom:6px;">💰 Price</div>
@@ -3955,19 +4003,6 @@ async function smartConnectWallet(){
               <div id="solStatus" style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;"></div>
             </div>
 
-            <!-- NFT form -->
-            <div id="solNftForm" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;margin-bottom:16px;">
-              <label for="solNftImg" id="solNftImgPreview" style="display:flex;width:100%;max-width:280px;aspect-ratio:1/1;margin:0 auto 14px;border-radius:14px;background:var(--bg3);border:1px dashed var(--border);align-items:center;justify-content:center;cursor:pointer;overflow:hidden;flex-direction:column;gap:6px;color:var(--muted);font-size:13px;"><span style="font-size:40px;">🖼️</span>Tap to choose image *</label>
-              <input type="file" id="solNftImg" accept="image/png,image/jpeg,image/gif,image/webp" style="display:none;" onchange="solNftPreviewImg(this)"/>
-              <div style="margin-bottom:12px;"><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">NFT Name *</div>
-                <input id="solNftName" maxlength="32" placeholder="e.g. Golden Gate #1" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;"/></div>
-              <div style="margin-bottom:16px;"><div style="font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;">Description</div>
-                <textarea id="solNftDesc" maxlength="1000" rows="3" placeholder="Tell the story of your NFT" style="width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:10px 12px;color:var(--text);font-size:14px;outline:none;resize:vertical;"></textarea></div>
-              <div style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px;">One-of-one NFT (Metaplex Core) — shows up in Phantom and can be listed for sale on Magic Eden and Tensor.</div>
-              <button id="solNftBtn" onclick="solCreateNft()" style="width:100%;padding:14px;border-radius:12px;background:linear-gradient(135deg,#9945FF,#14F195);color:#fff;font-size:15px;font-weight:800;border:none;cursor:pointer;">🖼️ Create NFT</button>
-              <div id="solNftStatus" style="font-size:12px;color:var(--muted);margin-top:10px;text-align:center;"></div>
-            </div>
-
             <!-- Result -->
             <div id="solResult" style="display:none;background:linear-gradient(135deg,rgba(20,241,149,0.10),rgba(153,69,255,0.06));border:1px solid rgba(20,241,149,0.35);border-radius:var(--r);padding:18px;margin-bottom:16px;"></div>
 
@@ -3986,13 +4021,6 @@ async function smartConnectWallet(){
                 <label style="grid-column:1/-1;margin-top:6px;">LaunchLab trading fee — your Jupiter referral account (from referral.jup.ag). Empty = no fee.
                   <input id="solSetJupRef" placeholder="Jupiter referral account address" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);font-size:12px;"/></label>
                 <label>Trading fee, % (max 2.55)<input id="solSetJupFee" type="number" min="0" max="2.55" step="0.05" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
-                <div style="grid-column:1/-1;margin-top:8px;font-weight:700;color:var(--gold);">🖼️ NFT prices</div>
-                <label>NFT price without pass, $<input id="solSetNPrice" type="number" min="0" step="0.01" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
-                <div></div>
-                <label>🥈 Silver free NFT / week<input id="solSetNSFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
-                <label>🥈 Silver NFT discount after, %<input id="solSetNSDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
-                <label>🥇 Gold free NFT / week<input id="solSetNGFree" type="number" min="0" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
-                <label>🥇 Gold NFT discount after, %<input id="solSetNGDisc" type="number" min="0" max="100" style="width:100%;margin-top:4px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px;color:var(--text);"/></label>
               </div>
               <button onclick="solSaveSettings()" style="margin-top:12px;width:100%;padding:10px;border-radius:10px;background:var(--gold);color:#08090C;border:none;font-weight:700;cursor:pointer;">Save settings</button>
             </div>
@@ -4006,14 +4034,6 @@ async function smartConnectWallet(){
               <div id="solTokensList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:10px;"><div style="font-size:13px;color:var(--muted);">Loading…</div></div>
             </div>
 
-            <!-- NFT list -->
-            <div id="solNftListBox" style="display:none;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:16px;margin-bottom:24px;">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                <div style="font-size:14px;font-weight:700;">🖼️ NFTs created on Solana</div>
-                <div id="solNftCount" style="font-size:12px;color:var(--muted);"></div>
-              </div>
-              <div id="solNftList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,44vw),1fr));gap:10px;"><div style="font-size:13px;color:var(--muted);">Loading…</div></div>
-            </div>
           </div>
         </div>
       </div>
@@ -4276,7 +4296,7 @@ window.addEventListener('load',function(){
     if(_gp){ setTimeout(function(){ showTab('groups'); }, 600); }
     // Deep-link з LaunchLab: opengate.bond/#sol-create — одразу створення токена на Солані
     if(location.hash==='#sol-create'){ setTimeout(function(){ try{ openApp(); showTab('launchpad'); launchSwitchChain('sol'); }catch(e){} }, 600); }
-    if(location.hash==='#sol-nft'){ setTimeout(function(){ try{ openApp(); showTab('launchpad'); launchSwitchChain('sol'); solSetKind('nft'); }catch(e){} }, 600); }
+    if(location.hash==='#sol-nft'){ setTimeout(function(){ try{ openApp(); showTab('nftstudio'); nftStudioSwitchChain('sol'); }catch(e){} }, 600); }
   }catch(e){}
 });
 
@@ -11308,8 +11328,8 @@ function nftStudioSymbolFrom(name){
 
 function nftStudioSwitchChain(chain){
   nftStudioChain=chain;
-  const buttons={litvm:'studioChainLitvm',bnb:'studioChainBnb',polygon:'studioChainPolygon',base:'studioChainBase',arb:'studioChainArb'};
-  const sections={litvm:'studioLitvmSection',bnb:'studioBnbSection',polygon:'studioPolygonSection',base:'studioBaseSection',arb:'studioArbSection'};
+  const buttons={litvm:'studioChainLitvm',bnb:'studioChainBnb',polygon:'studioChainPolygon',base:'studioChainBase',arb:'studioChainArb',sol:'studioChainSol'};
+  const sections={litvm:'studioLitvmSection',bnb:'studioBnbSection',polygon:'studioPolygonSection',base:'studioBaseSection',arb:'studioArbSection',sol:'studioSolSection'};
   Object.keys(buttons).forEach(function(key){
     const active=key===chain;
     const btn=document.getElementById(buttons[key]);
@@ -11324,6 +11344,7 @@ function nftStudioSwitchChain(chain){
   else { nftStopBasePriceAutoRefresh(); }
   if(chain==='arb'){ nftStudioUpdatePriceArb(); nftLoadMyNFTsArb(); nftStartArbPriceAutoRefresh(); }
   else { nftStopArbPriceAutoRefresh(); }
+  if(chain==='sol' && typeof solOpenNft==='function') solOpenNft();
 }
 
 function nftStudioSwitchModeL(mode){
@@ -14665,6 +14686,7 @@ function solSummary(S){
 }
 
 async function solOpen(){
+  _sol.kind='token';
   try{
     const r=await solFn('settings');
     _sol.settings=r.settings;
@@ -14681,14 +14703,10 @@ async function solOpen(){
       document.getElementById('solSetGDisc').value=S.gold_discount_pct;
       document.getElementById('solSetJupRef').value=S.jup_referral||'';
       document.getElementById('solSetJupFee').value=(Number(S.jup_fee_bps)||0)/100;
-      document.getElementById('solSetNPrice').value=S.nft_price_usd;
-      document.getElementById('solSetNSFree').value=S.nft_silver_free_week;
-      document.getElementById('solSetNSDisc').value=S.nft_silver_discount_pct;
-      document.getElementById('solSetNGFree').value=S.nft_gold_free_week;
-      document.getElementById('solSetNGDisc').value=S.nft_gold_discount_pct;
+      solFillNftOwner(S);
     }
   }catch(e){ document.getElementById('solPriceText').textContent='Could not load prices: '+e.message; }
-  if(_sol.kind==='nft') solLoadNfts(); else solLoadTokens();
+  solLoadTokens();
   solLibs().catch(function(){});
   const p=solProvider();
   if(p&&!_sol.pubkey){ try{ const resp=await p.connect({onlyIfTrusted:true}); solSetWallet(resp.publicKey.toString()); }catch(e){} }
@@ -14696,8 +14714,8 @@ async function solOpen(){
 
 function solSetWallet(pk){
   _sol.pubkey=pk;
-  document.getElementById('solWalletLabel').textContent=solShort(pk);
-  document.getElementById('solConnectBtn').textContent='✓ Connected';
+  ['solWalletLabel','solNWalletLabel'].forEach(function(id){ const e=document.getElementById(id); if(e) e.textContent=solShort(pk); });
+  ['solConnectBtn','solNConnectBtn'].forEach(function(id){ const e=document.getElementById(id); if(e) e.textContent='✓ Connected'; });
   solRefreshQuote();
 }
 
@@ -14723,11 +14741,11 @@ async function solGetQuote(signIn){
 async function solRefreshQuote(){
   if(!_sol.pubkey) return;
   try{ solRenderQuote(await solGetQuote(false)); }
-  catch(e){ document.getElementById('solPriceText').textContent='Could not get price: '+e.message; }
+  catch(e){ document.getElementById(_sol.kind==='nft'?'solNPriceText':'solPriceText').textContent='Could not get price: '+e.message; }
 }
 
 function solRenderQuote(q){
-  const box=document.getElementById('solPriceText');
+  const box=document.getElementById(q.kind==='nft'?'solNPriceText':'solPriceText');
   {
     let html='';
     if(q.tier==='owner') html='👑 <b style="color:var(--gold);">Owner — free</b>';
@@ -14934,7 +14952,7 @@ async function solSaveSettings(){
     },true);
     _sol.settings=r.settings;
     showToast('Settings saved ✓');
-    document.getElementById('solPriceText').innerHTML=solSummary(r.settings);
+    document.getElementById(_sol.kind==='nft'?'solNPriceText':'solPriceText').innerHTML=solSummary(r.settings);
     solRefreshQuote(); if(_sol.kind==='nft') solLoadNfts(); else solLoadTokens();
   }catch(e){ showToast((e.message||'Failed').slice(0,70),'err'); }
 }
@@ -14943,24 +14961,42 @@ async function solSaveSettings(){
 // NFT — один унікальний предмет у гаманці людини. Стандарт Metaplex Core
 // бачать Phantom, Magic Eden і Tensor. Плата — переказ SOL власнику в тій
 // самій транзакції; сервер потім перевіряє її в блокчейні.
-function solSetKind(kind){
-  _sol.kind=kind==='nft'?'nft':'token';
-  const nft=_sol.kind==='nft';
-  const on='linear-gradient(135deg,#9945FF,#14F195)';
-  const bT=document.getElementById('solKindToken'), bN=document.getElementById('solKindNft');
-  bT.style.background=nft?'transparent':on; bT.style.color=nft?'var(--muted)':'#fff';
-  bN.style.background=nft?on:'transparent'; bN.style.color=nft?'#fff':'var(--muted)';
-  document.getElementById('solTokenForm').style.display=nft?'none':'block';
-  document.getElementById('solTokenListBox').style.display=nft?'none':'block';
-  document.getElementById('solNftForm').style.display=nft?'block':'none';
-  document.getElementById('solNftListBox').style.display=nft?'block':'none';
-  document.getElementById('solResult').style.display='none';
-  document.getElementById('solHdrTitle').textContent=nft?'Create a Solana NFT':'Create a Solana Token';
-  document.getElementById('solHdrSub').innerHTML=nft?'Metaplex Core NFT · Phantom, Magic Eden &amp; Tensor':'Real SPL token (Token-2022) · ready for Raydium &amp; Jupiter';
-  document.getElementById('solHdrText').textContent=nft?'Your NFT is created directly in your Phantom wallet — you own it fully. Upload an image, give it a name, done.':'Your token is created directly in your Phantom wallet — you own it fully. Name, symbol and logo live inside the token itself.';
-  if(_sol.settings) document.getElementById('solPriceText').innerHTML=solSummary(_sol.settings);
-  solRefreshQuote();
-  if(nft) solLoadNfts(); else solLoadTokens();
+function solFillNftOwner(S){
+  document.getElementById('solSetNPrice').value=S.nft_price_usd;
+  document.getElementById('solSetNSFree').value=S.nft_silver_free_week;
+  document.getElementById('solSetNSDisc').value=S.nft_silver_discount_pct;
+  document.getElementById('solSetNGFree').value=S.nft_gold_free_week;
+  document.getElementById('solSetNGDisc').value=S.nft_gold_discount_pct;
+}
+
+// Відкрили NFT Studio → Solana
+async function solOpenNft(){
+  _sol.kind='nft';
+  try{
+    const r=await solFn('settings');
+    _sol.settings=r.settings;
+    document.getElementById('solNPriceText').innerHTML=solSummary(r.settings);
+    if(isOwnerWallet()){
+      const S=r.settings;
+      document.getElementById('solNOwnerBox').style.display='block';
+      // у збереженні беруть участь і поля токенів — заповнюємо їх теж
+      document.getElementById('solSetWallet').value=S.fee_wallet;
+      document.getElementById('solSetPrice').value=S.price_usd;
+      document.getElementById('solSetCluster').value=S.cluster;
+      document.getElementById('solSetSFree').value=S.silver_free_week;
+      document.getElementById('solSetSDisc').value=S.silver_discount_pct;
+      document.getElementById('solSetGFree').value=S.gold_free_week;
+      document.getElementById('solSetGDisc').value=S.gold_discount_pct;
+      document.getElementById('solSetJupRef').value=S.jup_referral||'';
+      document.getElementById('solSetJupFee').value=(Number(S.jup_fee_bps)||0)/100;
+      solFillNftOwner(S);
+    }
+  }catch(e){ document.getElementById('solNPriceText').textContent='Could not load prices: '+e.message; }
+  solLoadNfts();
+  solLibs().catch(function(){});
+  const p=solProvider();
+  if(p&&!_sol.pubkey){ try{ const resp=await p.connect({onlyIfTrusted:true}); solSetWallet(resp.publicKey.toString()); }catch(e){} }
+  else if(_sol.pubkey) solRefreshQuote();
 }
 
 function solNftPreviewImg(input){
@@ -15075,7 +15111,7 @@ function solNftLinks(asset,cluster){
 }
 
 function solShowNftResult(asset,name,image,cluster,warn){
-  const box=document.getElementById('solResult');
+  const box=document.getElementById('solNResult');
   box.style.display='block';
   box.innerHTML=
     '<div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;">'
